@@ -1,0 +1,52 @@
+/* Track · tokens de diseño. Única fuente de colores, tipografía y espacios.
+   Cambiar un valor aquí lo cambia en toda la app. */
+
+:root {
+  /* Superficies y tinta (casi blanco / casi negro, nunca puros) */
+  --papel: #fdfdfb;
+  --tinta: #161614;
+  --tinta-2: #5e5e58;          /* texto secundario */
+  --linea: rgba(22, 22, 20, 0.16);   /* separadores finos */
+  --velo: rgba(22, 22, 20, 0.06);    /* banda del margen, fondos mínimos */
+
+  /* Colores de módulo. tema.js los sobrescribe con la versión legible
+     sobre el fondo actual y con las personalizaciones de la persona. */
+  --c-alimentacion: #963d62;
+  --c-gimnasio: #686d35;
+  --c-calistenia: #92945d;
+  --c-fumar: #b88c28;
+  --c-inicio: #686d35;
+
+  /* Tipografía: Helvetica en iPhone (Helvetica Neue del sistema) */
+  --f: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --t-xs: 0.75rem;   /* 12 */
+  --t-s: 0.875rem;    /* 14 */
+  --t-m: 1rem;         /* 16 */
+  --t-l: 1.375rem;     /* 22 */
+  --t-xl: 2.125rem;    /* 34 */
+  --t-xxl: 4.5rem;     /* 72 · cifras protagonistas */
+
+  /* Espacios (escala de 4) */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-6: 1.5rem;
+  --e-8: 2rem;
+  --e-12: 3rem;
+  --e-16: 4rem;
+  --e-24: 6rem;
+
+  --margen: 1.25rem;       /* margen lateral de la retícula */
+  --ancho-max: 30rem;      /* en pantallas grandes la app mantiene ancho de móvil */
+
+  --curva: cubic-bezier(0.22, 1, 0.36, 1);   /* ease-out fuerte */
+}
+
+[data-tema="oscuro"] {
+  --papel: #0f100e;
+  --tinta: #ecece8;
+  --tinta-2: #a0a09a;
+  --linea: rgba(236, 236, 232, 0.18);
+  --velo: rgba(236, 236, 232, 0.08);
+}
