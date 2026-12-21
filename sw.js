@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el móvil para que abra sin conexión.
 // Al cambiar archivos, sube VERSION para que los móviles descarguen lo nuevo.
-const VERSION = "track-v49";
+const VERSION = "track-v50";
 const ARCHIVOS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./css/tokens.css", "./css/base.css",

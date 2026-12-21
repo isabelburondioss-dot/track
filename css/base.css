@@ -799,3 +799,4 @@ h1, h2, h3, p { margin: 0; font-weight: 400; }
 .f-tiles .rotulo { font-size: var(--t-xs); }
 .f-mas { margin-top: var(--e-4); }
 .f-lienzo { height: clamp(13rem, 41dvh, 26rem); }
+.d-dias { margin-top: var(--e-2); } .d-dias button { min-width: 2.5rem; min-height: 2.5rem; padding: 0; text-align: center; }

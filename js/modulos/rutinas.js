@@ -1,7 +1,7 @@
 // Rutinas de un bloque (gimnasio o calistenia y escalada): crear, editar y eliminar,
 // con la lista de ejercicios de cada una. Los ejercicios guardan un id propio (las cargas del gimnasio lo usarán).
 import { t } from "../nucleo/i18n.js";
-import { rutinas, guardarRutina, borrarRutina, nuevoId, cargas, resumenCarga, deClave } from "../nucleo/deporte.js";
+import { rutinas, clave, guardarRutina, borrarRutina, nuevoId, cargas, resumenCarga, deClave } from "../nucleo/deporte.js";
 import { h, confirmar } from "../ui/campos.js";
 import { linea } from "../ui/grafico.js";
 
@@ -66,7 +66,16 @@ function editor(c, bloque, original, esNueva = false) {
     const nombre = h(`<div class="campo"><p class="rotulo"></p><input class="entrada" type="text" autocomplete="off"></div>`);
     nombre.firstChild.textContent = t("d.nombre"); nombre.lastChild.value = r.nombre;
     nombre.lastChild.oninput = (e) => { r.nombre = e.target.value; };
-    caja.append(nombre, h(`<p class="rotulo"></p>`));
+    // días fijos de la semana: la rutina se pone sola en el calendario
+    const dias = h(`<div class="campo"><p class="rotulo"></p><div class="d-pest d-dias"></div></div>`); dias.firstChild.textContent = t("d.repetir");
+    for (let i = 0; i < 7; i++) {
+      const b = h(`<button type="button"></button>`); b.textContent = t(`dia.c.${i}`); b.setAttribute("aria-label", t(`dia.${i}`));
+      const on = () => (r.dias || []).includes(i); b.setAttribute("aria-pressed", String(on()));
+      b.onclick = () => { r.dias = on() ? r.dias.filter((x) => x !== i) : [...(r.dias || []), i]; b.setAttribute("aria-pressed", String(on())); };
+      dias.lastChild.append(b);
+    }
+    dias.lastChild.style.setProperty("--color", `var(--c-${bloque})`);
+    caja.append(nombre, dias, h(`<p class="rotulo"></p>`));
     caja.lastChild.textContent = t("d.ejercicios");
     r.ejercicios.forEach((e, i) => {
       const f = h(`<div class="f-fila-ed"><input class="entrada d-ej" type="text" autocomplete="off"><button type="button" class="texto-boton"></button></div>`);
@@ -84,6 +93,7 @@ function editor(c, bloque, original, esNueva = false) {
     guardar.onclick = async () => {
       r.nombre = r.nombre.trim(); r.ejercicios = r.ejercicios.map((e) => ({ ...e, nombre: e.nombre.trim() })).filter((e) => e.nombre);
       if (!r.nombre) { caja.querySelector(".entrada").focus(); return; }
+      if (r.dias?.length && !r.desde) r.desde = clave(new Date());
       await guardarRutina(r); seleccion[bloque] = r.id; pintar(c, bloque);
     };
     const cancelar = h(`<button type="button" class="texto-boton"></button>`);

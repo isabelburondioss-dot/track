@@ -25,14 +25,27 @@ export async function borrarRutina(id) {
 }
 
 // Plan: Map fecha → [ids de rutina]
-export async function plan() { return new Map((await listar("plan")).filter(([f]) => !f.startsWith("hecho-")).map(([f, v]) => [f, v.rutinas])); }
+// Plan: lo marcado día a día manda; donde no hay nada marcado, valen los días fijos de cada rutina (r.dias: 0 = lunes … 6 = domingo).
+export async function plan() {
+  const sale = new Map((await listar("plan")).filter(([f]) => !f.startsWith("hecho-")).map(([f, v]) => [f, v.rutinas]));
+  const fijas = (await rutinas()).filter((r) => r.dias?.length);
+  if (!fijas.length) return sale;
+  const hoy = new Date();
+  for (let i = -180; i <= 400; i++) {
+    const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i), f = clave(d);
+    if (sale.has(f)) continue;
+    const ids = fijas.filter((r) => r.dias.includes((d.getDay() + 6) % 7) && (!r.desde || f >= r.desde)).map((r) => r.id);
+    if (ids.length) sale.set(f, ids);
+  }
+  return sale;
+}
 // Días en que se ha hecho una rutina (aviso diario «hecho»), guardados en la misma tienda con el prefijo «hecho-».
 export async function hechos() { return new Map((await listar("plan")).filter(([f]) => f.startsWith("hecho-")).map(([f, v]) => [f.slice(6), v.rutinas])); }
 export const fijarHechos = (f, ids) => (ids.length ? escribir("plan", `hecho-${f}`, { rutinas: ids }) : borrar("plan", `hecho-${f}`));
 export async function todasCargas() { return (await listar("cargas")).map(([, v]) => v); }
 // ¿Se hizo esa rutina ese día? Si se marcó «hecho» o hay algún dato de sus ejercicios.
 export const rutinaHecha = (f, r, hc, cs) => !!(hc.get(f) || []).includes(r.id) || cs.some((x) => x.fecha === f && r.ejercicios.some((e) => e.id === x.ejercicio));
-export const asignar = (fecha, ids) => (ids.length ? escribir("plan", fecha, { rutinas: ids }) : borrar("plan", fecha));
+export const asignar = (fecha, ids) => escribir("plan", fecha, { rutinas: ids });   // vacío también se guarda: quita ese día aunque la rutina se repita
 
 // Cargas del gimnasio (tienda «cargas»): {id, ejercicio, fecha:"YYYY-MM-DD", peso (kg), series, reps}
 export const guardarCarga = (c) => escribir("cargas", c.id, c);
